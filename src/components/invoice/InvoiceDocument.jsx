@@ -218,7 +218,8 @@ const styles = StyleSheet.create({
     fontSize: 9,
   },
   colNo: { flex: 0.5 },
-  colDesc: { flex: 4 },
+  colDesc: { flex: 3.5 },
+  colHsn: { flex: 0.9, textAlign: 'center' },
   colRate: { flex: 1.4, textAlign: 'right' },
   colQty: { flex: 0.8, textAlign: 'center' },
   colAmount: { flex: 1.5, textAlign: 'right' },
@@ -462,6 +463,7 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
         const unitPrice = Number(item.unitPrice) || 0;
         return {
           description: item.description,
+          hsnSac: item.hsnSac,
           quantity,
           unitPrice,
           amount: Number(item.amount) || quantity * unitPrice,
@@ -576,6 +578,7 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
             <View style={styles.tableHead}>
               <Text style={[styles.tableHeadCell, styles.colNo]}>#</Text>
               <Text style={[styles.tableHeadCell, styles.colDesc]}>Service Description</Text>
+              <Text style={[styles.tableHeadCell, styles.colHsn]}>HSN/SAC</Text>
               <Text style={[styles.tableHeadCell, styles.colQty]}>Qty</Text>
               <Text style={[styles.tableHeadCell, styles.colRate]}>Rate (Rs)</Text>
               <Text style={[styles.tableHeadCell, styles.colAmount]}>Amount (Rs)</Text>
@@ -584,6 +587,7 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
               <View key={index} style={[styles.tableRow, index % 2 === 1 && styles.tableRowAlt]}>
                 <Text style={[styles.tableCell, styles.colNo]}>{index + 1}</Text>
                 <Text style={[styles.tableCell, styles.colDesc]}>{item.description}</Text>
+                <Text style={[styles.tableCell, styles.colHsn]}>{item.hsnSac || '—'}</Text>
                 <Text style={[styles.tableCell, styles.colQty]}>{item.quantity}</Text>
                 <Text style={[styles.tableCell, styles.colRate]}>{formatNumber(item.unitPrice)}</Text>
                 <Text style={[styles.tableCell, styles.colAmount]}>{formatNumber(item.amount)}</Text>

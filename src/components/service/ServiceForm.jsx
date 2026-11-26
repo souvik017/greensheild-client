@@ -22,6 +22,7 @@ const schema = z.object({
   nameHi: z.string().min(1, 'required'),
   description: z.string().min(10, 'required'),
   category: z.string().min(1, 'required'),
+  hsnSac: z.string().optional(),
   status: z.string().min(1, 'required'),
   icon: z.string().min(1, 'required'),
   image: z.string().optional(),
@@ -45,6 +46,7 @@ export const ServiceForm = ({ initialValues = {}, onSubmit, submitLabel, isSubmi
       nameHi: '',
       description: '',
       category: '',
+      hsnSac: '',
       status: 'active',
       icon: 'Box',
       image: '',
@@ -120,6 +122,10 @@ export const ServiceForm = ({ initialValues = {}, onSubmit, submitLabel, isSubmi
               </option>
             ))}
           </Select>
+        </Field>
+
+        <Field label="HSN / SAC code" hint="Optional. This code will appear on invoices for this service.">
+          <Input {...register('hsnSac')} placeholder="e.g. 998512" />
         </Field>
 
         <Field label={t('admin.serviceStatus')} required error={errors.status && t('enquiry.required')}>
