@@ -4,11 +4,14 @@ import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { Plus, Trash2, User } from 'lucide-react';
 import { Modal } from '../Modal/Modal';
-import { Field, Input, Select, Textarea } from '../ui/FormControls';
+import { Field, Input, Textarea } from '../ui/FormControls';
 import { Button } from '../Button/Button';
-import { createInvoice } from '../../services/api/invoices';
+import { createInvoice, createStandaloneInvoice } from '../../services/api/invoices';
 import { getAdminServices } from '../../services/api/services';
 import { formatMoney, round2 } from '../../utils/money';
+import { useCompany } from '../../context/CompanyContext';
+import { SearchableSelect } from '../ui/SearchableSelect';
+import { InvoiceFormatSelector } from './InvoiceFormatSelector';
 
 let itemKey = 0;
 const newItem = (partial = {}) => ({
@@ -44,8 +47,12 @@ const buildAppointmentItems = (appointment) => {
   return items;
 };
 
-export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) => {
+export const InvoiceCreateModal = ({ isOpen, onClose, appointment, customerRecord, onCreated }) => {
   const { t } = useTranslation();
+  const { companies } = useCompany();
+  const [companyId, setCompanyId] = useState('greenshield');
+  const [invoiceFormat, setInvoiceFormat] = useState('home-solutions');
+  const [paymentStatus, setPaymentStatus] = useState('UNPAID');
   const [items, setItems] = useState([]);
   const [customer, setCustomer] = useState({ name: '', phone: '', email: '', location: '', gstin: '' });
   const [gstRate, setGstRate] = useState('18');
@@ -68,15 +75,24 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
       services.filter((service) => !items.some((item) => item.serviceId && String(item.serviceId) === String(service._id))),
     [services, items]
   );
+  const serviceOptions = availableServices.map((service) => ({
+    value: String(service._id),
+    label: service.nameEn || service.nameBn,
+  }));
 
   useEffect(() => {
     if (isOpen) {
+      const record = customerRecord;
+      const selectedCompanyId = appointment?.companyId || record?.companyId || 'greenshield';
+      setCompanyId(selectedCompanyId);
+      setInvoiceFormat(selectedCompanyId === 'greenshield-pest' ? 'pest-control' : 'home-solutions');
+      setPaymentStatus('UNPAID');
       setItems(buildAppointmentItems(appointment));
       setCustomer({
-        name: appointment?.customerSnapshot?.name || appointment?.enquiryId?.fullName || '',
-        phone: appointment?.customerSnapshot?.phone || appointment?.enquiryId?.phone || '',
-        email: appointment?.enquiryId?.email || '',
-        location: appointment?.customerSnapshot?.location || appointment?.enquiryId?.location || '',
+        name: appointment?.customerSnapshot?.name || appointment?.enquiryId?.fullName || record?.fullName || '',
+        phone: appointment?.customerSnapshot?.phone || appointment?.enquiryId?.phone || record?.phone || '',
+        email: appointment?.enquiryId?.email || record?.email || '',
+        location: appointment?.customerSnapshot?.location || appointment?.enquiryId?.location || record?.location || '',
         gstin: '',
       });
       setGstRate('18');
@@ -86,7 +102,7 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
       setSelectedService('');
       setError('');
     }
-  }, [isOpen, appointment]);
+  }, [isOpen, appointment, customerRecord]);
 
   const totals = useMemo(() => {
     const subtotal = round2(
@@ -145,7 +161,10 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
 
     setSubmitting(true);
     try {
-      const { data } = await createInvoice(appointment._id, {
+      const payload = {
+        companyId,
+        invoiceFormat,
+        paymentStatus,
         items: cleanItems,
         customer,
         gstRate: gstRate ? Number(gstRate) : 0,
@@ -155,7 +174,11 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
           .split('\n')
           .map((line) => line.trim())
           .filter(Boolean),
-      });
+      };
+      const response = appointment
+        ? await createInvoice(appointment._id, payload)
+        : await createStandaloneInvoice(payload);
+      const { data } = response;
       toast.success(t('admin.invoiceCreated'));
       onCreated?.(data);
       onClose();
@@ -169,7 +192,37 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t('admin.generateInvoice')} size="xl">
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+        <InvoiceFormatSelector value={invoiceFormat} onChange={setInvoiceFormat} />
+
+        <fieldset className="rounded-2xl border border-border bg-background p-4">
+          <legend className="px-1 text-sm font-semibold text-text-primary">Payment status</legend>
+          <div className="flex flex-wrap gap-2">
+            {[{ value: 'UNPAID', label: 'Unpaid' }, { value: 'PAID', label: 'Paid' }].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={paymentStatus === option.value}
+                onClick={() => setPaymentStatus(option.value)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${paymentStatus === option.value ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-border bg-surface text-text-secondary hover:border-primary-300'}`}
+              >
+                {option.label}
+              </button>
+            ))}
+            <span className="self-center text-xs text-text-muted">
+              {paymentStatus === 'PAID' ? 'The invoice will be created as paid.' : 'The invoice will be created as unpaid.'}
+            </span>
+          </div>
+        </fieldset>
+
         <div className="rounded-2xl border border-border bg-background p-4 sm:p-5">
+          <div className="mb-4 max-w-sm">
+            <Field label="Invoice company">
+              <select value={companyId} onChange={(event) => setCompanyId(event.target.value)} className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium text-text-primary">
+                {companies.map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}
+              </select>
+            </Field>
+            <p className="mt-1 text-xs text-text-muted">The selected company will issue this invoice.</p>
+          </div>
           <div className="mb-3 flex items-center gap-2">
             <User className="h-4 w-4 text-primary-700" />
             <h4 className="text-sm font-semibold text-text-primary">{t('admin.billTo')}</h4>
@@ -196,14 +249,13 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, onCreated }) 
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[220px] flex-1">
             <Field label={t('admin.addService')}>
-              <Select value={selectedService} onChange={(event) => setSelectedService(event.target.value)}>
-                <option value="">{t('admin.selectServicePlaceholder')}</option>
-                {availableServices.map((service) => (
-                  <option key={service._id} value={service._id}>
-                    {service.nameEn || service.nameBn}
-                  </option>
-                ))}
-              </Select>
+              <SearchableSelect
+                options={serviceOptions}
+                value={selectedService}
+                onChange={setSelectedService}
+                placeholder={t('admin.selectServicePlaceholder')}
+                searchPlaceholder="Search services…"
+              />
             </Field>
           </div>
           <Button type="button" variant="outline" leftIcon={<Plus className="h-4 w-4" />} onClick={addFromServices}>

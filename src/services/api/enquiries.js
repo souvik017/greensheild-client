@@ -25,7 +25,7 @@ export const confirmEnquiry = async (id, confirmData) => {
   return data;
 };
 
-export const deleteEnquiry = async (id) => {
-  const { data } = await axiosInstance.delete(`/admin/enquiries/${id}`);
+export const deleteEnquiry = async (id, companyId = 'all') => {
+  const { data } = await axiosInstance.delete(`/admin/enquiries/${id}`, { params: { companyId } });
   return data;
 };

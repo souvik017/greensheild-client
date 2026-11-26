@@ -19,6 +19,7 @@ import { Button } from '../../components/Button/Button';
 import { CreateEnquiryModal } from '../../components/enquiry/CreateEnquiryModal';
 import { EnquiryStatusModal } from '../../components/enquiry/EnquiryStatusModal';
 import { ConfirmEnquiryModal } from '../../components/enquiry/ConfirmEnquiryModal';
+import { CompanyTableFilter } from '../../components/ui/CompanyTableFilter';
 
 const PAGE_SIZE = 10;
 
@@ -33,6 +34,7 @@ export const Enquiries = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
+  const [companyId, setCompanyId] = useState('all');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
   const [fromDate, setFromDate] = useState('');
@@ -44,7 +46,7 @@ export const Enquiries = () => {
   const [deletingId, setDeletingId] = useState(null);
 
   const query = useQuery({
-    queryKey: ['enquiries', filter, fromDate, toDate, page, pageSize],
+    queryKey: ['enquiries', companyId, filter, fromDate, toDate, page, pageSize],
     queryFn: () =>
       getEnquiries({
         status: filter === 'all' ? undefined : filter,
@@ -52,6 +54,7 @@ export const Enquiries = () => {
         dateTo: toDate || undefined,
         page,
         limit: pageSize,
+        companyId,
       }),
   });
 
@@ -86,7 +89,7 @@ export const Enquiries = () => {
     if (!deleteTarget) return;
     setDeletingId(deleteTarget._id);
     try {
-      await deleteEnquiry(deleteTarget._id);
+      await deleteEnquiry(deleteTarget._id, companyId);
       toast.success(t('admin.enquiryDeleted'));
       setDeleteTarget(null);
       refresh();
@@ -109,6 +112,8 @@ export const Enquiries = () => {
           </Button>
         }
       />
+
+      <CompanyTableFilter value={companyId} onChange={(value) => { setCompanyId(value); setPage(1); }} />
 
       <TableFilterBar
         statusOptions={ENQUIRY_STATUSES}

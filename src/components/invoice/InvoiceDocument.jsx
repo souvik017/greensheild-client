@@ -1,6 +1,9 @@
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
 import { format } from 'date-fns';
 import logo from '../../../assets/logo.png';
+import pestLogo from '../../../assets/logo2.png';
+import { PestControlTaxDocument } from './PestControlTaxDocument';
+import { GeneralInvoiceDocument } from './GeneralInvoiceDocument';
 
 const COLORS = {
   primary: '#1F7A3D',
@@ -425,9 +428,29 @@ const styles = StyleSheet.create({
 });
 
 export const InvoiceDocument = ({ invoice }) => {
+  const legacyFormat = invoice?.companyId === 'greenshield-pest' || /pest control/i.test(invoice?.companySnapshot?.name || '')
+    ? 'pest-control'
+    : 'home-solutions';
+  const format = invoice?.invoiceFormat || legacyFormat;
+  if (format === 'general') return <GeneralInvoiceDocument data={invoice} />;
+  if (format === 'pest-control') {
+    return <PestControlTaxDocument data={invoice} kind="invoice" />;
+  }
+  return <HomeSolutionsInvoiceDocument invoice={invoice} />;
+};
+
+const HomeSolutionsInvoiceDocument = ({ invoice }) => {
   const generatedAt = invoice?.generatedAt ? format(new Date(invoice.generatedAt), 'dd MMM yyyy') : '';
   const dueAt = invoice?.dueDate ? format(new Date(invoice.dueDate), 'dd MMM yyyy') : '';
   const customer = invoice?.customerSnapshot || {};
+  const company = invoice?.companySnapshot || {};
+  const invoiceLogo = invoice?.companyId === 'greenshield-pest' || /pest control/i.test(company.name || '') ? pestLogo : logo;
+  const companyName = company.name || 'GreenShield Home Solutions';
+  const companyAddress = company.address || 'Kolkata, West Bengal, India';
+  const companyPhone = company.phone || '+91 82820 50022';
+  const companyEmail = company.email || 'greenshieldhomesolutions@gmail.com';
+  const companyWebsite = company.website || 'www.greenshieldhomesolutions.in';
+  const companyGstin = invoice?.gstNumber || company.gstin || '';
   const appointment = invoice?.appointmentId;
   const rawAppointmentId = appointment?._id ? String(appointment._id) : appointment ? String(appointment) : '';
   const appointmentDisplayId = rawAppointmentId ? `#${rawAppointmentId.slice(-6).toUpperCase()}` : '';
@@ -476,9 +499,9 @@ export const InvoiceDocument = ({ invoice }) => {
         <View style={styles.body}>
           <View style={styles.header}>
             <View style={styles.brandRow}>
-              <Image src={logo} style={styles.logo} />
+              <Image src={invoiceLogo} style={styles.logo} />
               <View>
-                <Text style={styles.brandName}>GreenShield Home Solutions</Text>
+                <Text style={styles.brandName}>{companyName}</Text>
                 <Text style={styles.brandTagline}>TRUSTED HOME SERVICES AT YOUR DOORSTEP</Text>
               </View>
             </View>
@@ -491,14 +514,14 @@ export const InvoiceDocument = ({ invoice }) => {
                 <Text style={styles.infoColHeaderText}>Bill From</Text>
               </View>
               <View style={styles.infoColBody}>
-                <Text style={styles.infoBold}>GreenShield Home Solutions</Text>
-                <Text style={styles.infoLine}>Kolkata, West Bengal, India</Text>
-                <Text style={styles.infoLine}>+91 76858 06236</Text>
-                <Text style={styles.infoLine}>greenshieldhomesolutions@gmail.com</Text>
+                <Text style={styles.infoBold}>{companyName}</Text>
+                <Text style={styles.infoLine}>{companyAddress}</Text>
+                {companyPhone ? <Text style={styles.infoLine}>{companyPhone}</Text> : null}
+                {companyEmail ? <Text style={styles.infoLine}>{companyEmail}</Text> : null}
                 {/* Business GSTIN: only shown when the business has one configured.
                     Sourced from invoice.gstNumber (unchanged from before) — never hardcoded. */}
-                {invoice?.gstNumber && (
-                  <Text style={styles.infoLineBold}>GSTIN: {invoice.gstNumber}</Text>
+                {companyGstin && (
+                  <Text style={styles.infoLineBold}>GSTIN: {companyGstin}</Text>
                 )}
               </View>
             </View>
@@ -653,7 +676,7 @@ export const InvoiceDocument = ({ invoice }) => {
 
         <View style={styles.footer} fixed>
           <Text style={styles.footerText}>
-            www.greenshieldhomesolutions.in{'  |  '}greenshieldhomesolutions@gmail.com{'  |  '}+91 76858 06236
+            {companyWebsite}{'  |  '}{companyEmail}{'  |  '}{companyPhone}
           </Text>
         </View>
       </Page>

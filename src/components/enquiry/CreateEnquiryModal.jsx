@@ -3,29 +3,38 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { Modal } from '../Modal/Modal';
-import { Field, Select } from '../ui/FormControls';
+import { Field } from '../ui/FormControls';
 import { EnquiryForm } from '../EnquiryForm/EnquiryForm';
-import { getServices } from '../../services/api/services';
 import { submitEnquiry } from '../../services/api/enquiries';
 import { getServiceName } from '../../utils/serviceName';
+import { getAdminServices } from '../../services/api/services';
+import { useCompany } from '../../context/CompanyContext';
+import { SearchableSelect } from '../ui/SearchableSelect';
 
 export const CreateEnquiryModal = ({ isOpen, onClose, onCreated }) => {
   const { t, i18n } = useTranslation();
+  const { companies } = useCompany();
   const [selectedServiceId, setSelectedServiceId] = useState('');
+  const [companyId, setCompanyId] = useState('greenshield');
 
   const { data: servicesData } = useQuery({
     queryKey: ['services', 'admin-options'],
-    queryFn: () => getServices(),
+    queryFn: () => getAdminServices(),
     enabled: isOpen,
   });
 
   useEffect(() => {
     if (!isOpen) {
       setSelectedServiceId('');
+      setCompanyId('greenshield');
     }
   }, [isOpen]);
 
   const services = servicesData?.data || [];
+  const serviceOptions = services.map((service) => ({
+    value: String(service._id),
+    label: getServiceName(service, i18n),
+  }));
   const selectedService = useMemo(
     () => services.find((service) => String(service._id) === String(selectedServiceId)),
     [services, selectedServiceId]
@@ -33,7 +42,7 @@ export const CreateEnquiryModal = ({ isOpen, onClose, onCreated }) => {
 
   const handleCreate = async (payload) => {
     try {
-      await submitEnquiry({ ...payload, source: 'admin' });
+      await submitEnquiry({ ...payload, companyId, source: 'admin' });
       toast.success(t('admin.enquiryCreated'));
       onCreated?.();
       onClose();
@@ -45,18 +54,23 @@ export const CreateEnquiryModal = ({ isOpen, onClose, onCreated }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t('admin.createEnquiry')} size="xl">
       <div className="space-y-5">
+        <Field label="Company" required>
+          <SearchableSelect
+            options={companies.map((company) => ({ value: company.id, label: company.name }))}
+            value={companyId}
+            onChange={setCompanyId}
+            placeholder="Choose a company"
+            searchPlaceholder="Search companies…"
+          />
+        </Field>
         <Field label={t('admin.service')} hint={t('admin.serviceOptionalHint')}>
-          <Select
+          <SearchableSelect
+            options={serviceOptions}
             value={selectedServiceId}
-            onChange={(event) => setSelectedServiceId(event.target.value)}
-          >
-            <option value="">{t('admin.noServiceSelected')}</option>
-            {services.map((service) => (
-              <option key={service._id} value={service._id}>
-                {getServiceName(service, i18n)}
-              </option>
-            ))}
-          </Select>
+            onChange={setSelectedServiceId}
+            placeholder={t('admin.noServiceSelected')}
+            searchPlaceholder="Search services…"
+          />
         </Field>
 
         <EnquiryForm

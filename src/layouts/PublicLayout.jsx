@@ -199,7 +199,7 @@ export const PublicLayout = () => {
                   {t('nav.contact')}
                 </Link>
                 <a
-                  href="https://greenshieldhomesolutions.netlify.app/admin"
+                  href="/admin"
                   target="_blank"
                   rel="noreferrer"
                   className="text-text-secondary transition-colors hover:text-primary-700"

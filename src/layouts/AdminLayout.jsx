@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, Calendar, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, X } from 'lucide-react';
+import { Briefcase, Calendar, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, X, Users, Package, Receipt, ClipboardList, Building2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from '../components/ThemeToggle/ThemeToggle';
 import { AmbientBackground } from '../components/AmbientBackground/AmbientBackground';
@@ -18,8 +18,13 @@ export const AdminLayout = () => {
     { to: '/admin/enquiries', label: 'admin.enquiries', icon: MessageSquare },
     { to: '/admin/appointments', label: 'admin.appointments', icon: Calendar },
     { to: '/admin/invoices', label: 'admin.invoices', icon: FileText },
-    { to: '/admin/services', label: 'admin.services', icon: Briefcase },
-    { to: '/admin/settings', label: 'admin.settings', icon: Settings },
+    // { to: '/admin/customers', label: 'Customers', icon: Users },
+    // { to: '/admin/quotations', label: 'Quotations', icon: ClipboardList },
+    // { to: '/admin/inventory', label: 'Inventory', icon: Package },
+    // { to: '/admin/expenses', label: 'Office expenses', icon: Receipt },
+    // { to: '/admin/company-profiles', label: 'Company profiles', icon: Building2 },
+    // { to: '/admin/services', label: 'admin.services', icon: Briefcase },
+    // { to: '/admin/settings', label: 'admin.settings', icon: Settings },
   ];
 
   const handleLogout = async () => {

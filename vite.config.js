@@ -4,7 +4,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const apiTarget = env.VITE_API_URL || 'https://greensheild-server.onrender.com/api/';
+  const apiUrl = new URL(env.VITE_API_URL || 'https://greensheild-server.onrender.com/api/');
+  const apiPath = apiUrl.pathname.replace(/\/+$/, '');
 
   return {
     plugins: [
@@ -19,10 +20,10 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       proxy: {
         '/api': {
-          target: apiTarget,
+          target: apiUrl.origin,
           changeOrigin: true,
           secure: false,
-          rewrite: (path) => (apiTarget.endsWith('/api') ? path.replace(/^\/api/, '') : path),
+          rewrite: (path) => `${apiPath}${path.replace(/^\/api/, '')}`,
         },
       },
     },

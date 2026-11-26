@@ -16,6 +16,7 @@ import { TableFilterBar } from '../../components/ui/TableFilterBar';
 import { MobileCard, MobileCardHeader, MobileCardGrid, MobileCardFooter } from '../../components/ui/MobileCard';
 import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { Button } from '../../components/Button/Button';
+import { CompanyTableFilter } from '../../components/ui/CompanyTableFilter';
 
 const getServiceDisplay = (appointment, i18n) => {
   const names = getAppointmentServiceNames(appointment, i18n);
@@ -26,6 +27,7 @@ export const Appointments = () => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState('all');
+  const [companyId, setCompanyId] = useState('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);
@@ -36,12 +38,13 @@ export const Appointments = () => {
   const resetPage = () => setPage(1);
 
   const query = useQuery({
-    queryKey: ['appointments', filter, fromDate, toDate],
+    queryKey: ['appointments', companyId, filter, fromDate, toDate],
     queryFn: () =>
       getAppointments({
         status: filter === 'all' ? undefined : filter,
         dateFrom: fromDate || undefined,
         dateTo: toDate || undefined,
+        companyId,
       }),
   });
 
@@ -57,7 +60,7 @@ export const Appointments = () => {
     if (!deleteTarget) return;
     setDeletingId(deleteTarget._id);
     try {
-      await deleteAppointment(deleteTarget._id);
+      await deleteAppointment(deleteTarget._id, companyId);
       toast.success(t('admin.appointmentDeleted'));
       setDeleteTarget(null);
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
@@ -75,6 +78,8 @@ export const Appointments = () => {
         title={t('admin.appointments')}
         subtitle={t('admin.appointmentsSubtitle')}
       />
+
+      <CompanyTableFilter value={companyId} onChange={(value) => { setCompanyId(value); resetPage(); }} />
 
       <TableFilterBar
         statusOptions={APPOINTMENT_STATUSES}

@@ -9,18 +9,13 @@ import { Modal } from '../Modal/Modal';
 import { Field, Input, Select, Textarea } from '../ui/FormControls';
 import { Button } from '../Button/Button';
 import { updateAppointment } from '../../services/api/appointments';
+import { APPOINTMENT_TIME_SLOTS, toAppointmentTimeValue } from '../../utils/appointmentTime';
 
 const rescheduleSchema = z.object({
   scheduledDate: z.string().min(1, 'required'),
   scheduledTime: z.string().min(1, 'required'),
   notes: z.string().optional(),
 });
-
-const TIME_SLOTS = [
-  '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
-  '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM',
-  '05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM',
-];
 
 const toDateInput = (value) => (value ? String(value).slice(0, 10) : '');
 
@@ -41,7 +36,7 @@ export const RescheduleModal = ({ isOpen, onClose, appointment, onSaved }) => {
     if (isOpen && appointment) {
       reset({
         scheduledDate: toDateInput(appointment.scheduledDate),
-        scheduledTime: appointment.scheduledTime || '',
+        scheduledTime: toAppointmentTimeValue(appointment.scheduledTime),
         notes: appointment.notes || '',
       });
     }
@@ -78,9 +73,9 @@ export const RescheduleModal = ({ isOpen, onClose, appointment, onSaved }) => {
               <option value="" disabled>
                 {t('enquiry.select')}
               </option>
-              {TIME_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}
+              {APPOINTMENT_TIME_SLOTS.map((slot) => (
+                <option key={slot.value} value={slot.value}>
+                  {slot.label}
                 </option>
               ))}
             </Select>

@@ -17,6 +17,7 @@ import { AppointmentStatusModal } from '../../components/appointment/Appointment
 import { RescheduleModal } from '../../components/appointment/RescheduleModal';
 import { InvoiceCreateModal } from '../../components/invoice/InvoiceCreateModal';
 import { InvoicePreviewModal } from '../../components/invoice/InvoicePreviewModal';
+import { formatAppointmentTime } from '../../utils/appointmentTime';
 
 const SectionCard = ({ icon: Icon, title, children }) => (
   <div className="rounded-[28px] border border-border bg-surface p-6 shadow-card">
@@ -122,7 +123,7 @@ export const AppointmentDetails = () => {
         <SectionCard icon={Calendar} title={t('admin.appointmentInfo')}>
           <div className="divide-y divide-border rounded-2xl border border-border bg-background px-5 py-2">
             <InfoRow label={t('admin.scheduledDate')} value={formatDate(appointment.scheduledDate)} />
-            <InfoRow label={t('admin.scheduledTime')} value={appointment.scheduledTime} />
+            <InfoRow label={t('admin.scheduledTime')} value={formatAppointmentTime(appointment.scheduledTime)} />
             <InfoRow label={t('admin.status')} value={<StatusBadge status={appointment.status} label={t(`status.${appointment.status}`)} />} />
             <InfoRow label={t('admin.createdAt')} value={formatDateTime(appointment.createdAt)} />
             <InfoRow label={t('admin.notes')} value={appointment.notes} />

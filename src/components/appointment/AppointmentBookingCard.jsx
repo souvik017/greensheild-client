@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight, Clock, MessageSquare, Phone } from 'lucide-react';
 import { getAppointmentServiceNames } from '../../utils/serviceName';
 import { shortId } from '../../utils/formatId';
+import { formatAppointmentTime } from '../../utils/appointmentTime';
 
 const STATUS_CHIP = {
   scheduled: 'border border-primary-20 bg-primary-10 text-primary-700',
@@ -33,7 +34,7 @@ const ArrowButton = () => (
 );
 
 const TimeBlock = ({ time }) => {
-  const [clock = '—', meridiem] = (time || '').trim().split(/\s+/);
+  const [clock = '—', meridiem] = formatAppointmentTime(time).trim().split(/\s+/);
   return (
     <div className="flex h-16 w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl border border-border/70 bg-surface-2/60">
       <Clock className="h-4 w-4 text-primary-600" strokeWidth={2.2} />
@@ -63,7 +64,7 @@ export const AppointmentBookingCard = ({ appointment }) => {
       <div className="flex items-center justify-between gap-3 md:hidden">
         <span className="flex items-center gap-2 font-display text-[15px] font-bold tracking-tight text-text-primary">
           <Clock className="h-4 w-4 text-primary-600" strokeWidth={2.2} />
-          {appointment.scheduledTime || '—'}
+          {formatAppointmentTime(appointment.scheduledTime)}
         </span>
         <StatusChip status={appointment.status} label={statusLabel} />
       </div>

@@ -13,6 +13,8 @@ import { Button } from '../Button/Button';
 import { confirmEnquiry } from '../../services/api/enquiries';
 import { getAdminServices } from '../../services/api/services';
 import { getServiceName } from '../../utils/serviceName';
+import { useCompany } from '../../context/CompanyContext';
+import { APPOINTMENT_TIME_SLOTS } from '../../utils/appointmentTime';
 
 const confirmSchema = z.object({
   scheduledDate: z.string().min(1, 'required'),
@@ -21,14 +23,9 @@ const confirmSchema = z.object({
   notes: z.string().optional(),
 });
 
-const TIME_SLOTS = [
-  '09:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
-  '01:00 PM', '02:00 PM', '03:00 PM', '04:00 PM',
-  '05:00 PM', '06:00 PM', '07:00 PM', '08:00 PM',
-];
-
 export const ConfirmEnquiryModal = ({ isOpen, onClose, enquiry, onConfirmed, defaultFollowUp = '', defaultNotes = '' }) => {
   const { t, i18n } = useTranslation();
+  const { companies } = useCompany();
   const [extraServiceIds, setExtraServiceIds] = useState([]);
 
   const { data: servicesData } = useQuery({
@@ -94,6 +91,7 @@ export const ConfirmEnquiryModal = ({ isOpen, onClose, enquiry, onConfirmed, def
   }, [isOpen, reset, enquiry, defaultFollowUp, defaultNotes]);
 
   const serviceName = getServiceName(enquiry?.serviceId, i18n) || enquiry?.serviceId?.nameEn || enquiry?.category || '';
+  const companyName = companies.find((company) => company.id === enquiry?.companyId)?.name || 'GreenShield Home Solutions';
 
   const onSubmit = async (data) => {
     const allServiceIds = [...requestedServiceIds, ...extraServiceIds];
@@ -129,6 +127,7 @@ export const ConfirmEnquiryModal = ({ isOpen, onClose, enquiry, onConfirmed, def
             <p className="text-xs text-text-secondary">
               {serviceName} {enquiry?.phone && `• ${enquiry.phone}`}
             </p>
+            <p className="mt-1 text-xs font-medium text-primary-700">Company: {companyName}</p>
           </div>
         </div>
       </div>
@@ -208,9 +207,9 @@ export const ConfirmEnquiryModal = ({ isOpen, onClose, enquiry, onConfirmed, def
               <option value="" disabled>
                 {t('enquiry.select')}
               </option>
-              {TIME_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}
+              {APPOINTMENT_TIME_SLOTS.map((slot) => (
+                <option key={slot.value} value={slot.value}>
+                  {slot.label}
                 </option>
               ))}
             </Select>

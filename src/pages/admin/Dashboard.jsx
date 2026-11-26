@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { LineChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Bell, Calendar, MessageSquare, TrendingUp } from 'lucide-react';
@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/ui/PageHeader';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Select } from '../../components/ui/FormControls';
 import { AppointmentBookingCard } from '../../components/appointment/AppointmentBookingCard';
+import { useCompany } from '../../context/CompanyContext';
 
 const emptyStats = {
   totalEnquiries: 0,
@@ -23,11 +24,19 @@ const IST_OFFSET_MS = 330 * 60 * 1000; // Asia/Kolkata is UTC+05:30
 
 export const Dashboard = () => {
   const { t } = useTranslation();
+  const { companies } = useCompany();
   const [dayOffset, setDayOffset] = useState(0);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['dashboardStats'],
-    queryFn: () => getDashboardStats(),
+    queryKey: ['dashboardStats', 'all'],
+    queryFn: () => getDashboardStats('all'),
+  });
+
+  const companyStats = useQueries({
+    queries: companies.map((company) => ({
+      queryKey: ['dashboardStats', company.id],
+      queryFn: () => getDashboardStats(company.id),
+    })),
   });
 
   const istDateStr = useMemo(
@@ -41,8 +50,8 @@ export const Dashboard = () => {
   const selectedDateStr = istDateStr(dayOffset);
 
   const dayQuery = useQuery({
-    queryKey: ['dashboardDayAppointments', selectedDateStr],
-    queryFn: () => getAppointmentsForDay(selectedDateStr),
+    queryKey: ['dashboardDayAppointments', selectedDateStr, 'all'],
+    queryFn: () => getAppointmentsForDay(selectedDateStr, 'all'),
   });
 
   const stats = data?.data || emptyStats;
@@ -102,6 +111,36 @@ export const Dashboard = () => {
   return (
     <div className="space-y-8">
       <PageHeader eyebrow={t('admin.overview')} title={t('admin.dashboard')} />
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-text-primary">Company records</h2>
+          <p className="mt-1 text-sm text-text-secondary">Current totals shown separately for each GreenShield business.</p>
+        </div>
+        <div className="grid gap-4 xl:grid-cols-2">
+          {companies.map((company, index) => {
+            const companyData = companyStats[index]?.data?.data;
+            const companyAppointments = companyData?.upcomingAppointments || [];
+            return (
+              <article key={company.id} className="rounded-3xl border border-border/70 bg-surface/80 p-5 shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-4">
+                  <h3 className="font-display text-base font-semibold text-text-primary">{company.name}</h3>
+                  <span className="text-xs text-text-muted">{companyStats[index]?.isLoading ? 'Loading records…' : companyStats[index]?.isError ? 'Could not load records' : 'All time'}</span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {[['Enquiries', companyData?.totalEnquiries ?? '—'], ['New enquiries', companyData?.newEnquiries ?? '—'], ['Appointments', companyData?.confirmedAppointments ?? '—'], ['Conversion', companyData ? `${Math.round(companyData.conversionRate || 0)}%` : '—']].map(([label, value]) => (
+                    <div key={label}><p className="text-xs text-text-muted">{label}</p><p className="mt-1 text-xl font-semibold text-text-primary">{value}</p></div>
+                  ))}
+                </div>
+                <div className="mt-4 border-t border-border/70 pt-4">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-muted">Upcoming appointment records</p>
+                  {companyStats[index]?.isLoading ? <p className="text-sm text-text-muted">Loading appointments…</p> : companyAppointments.length ? <div className="space-y-2">{companyAppointments.slice(0, 3).map((appointment) => <div key={appointment._id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-background/70 px-3 py-2 text-sm"><span className="font-medium text-text-primary">{appointment.enquiryId?.fullName || appointment.customerSnapshot?.name || 'Customer'}</span><span className="text-text-secondary">{format(new Date(appointment.scheduledDate), 'd MMM yyyy')} · {appointment.scheduledTime}</span></div>)}</div> : <p className="text-sm text-text-muted">No upcoming appointments for this company.</p>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {statsList.map((stat) => {

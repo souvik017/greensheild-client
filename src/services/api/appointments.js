@@ -20,7 +20,7 @@ export const updateAppointmentStatus = async (id, status) => {
   return data;
 };
 
-export const deleteAppointment = async (id) => {
-  const { data } = await axiosInstance.delete(`/admin/appointments/${id}`);
+export const deleteAppointment = async (id, companyId = 'all') => {
+  const { data } = await axiosInstance.delete(`/admin/appointments/${id}`, { params: { companyId } });
   return data;
 };

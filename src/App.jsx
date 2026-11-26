@@ -20,6 +20,12 @@ import { AdminRoute } from './components/AdminRoute/AdminRoute';
 import { EnquiryDetails } from './pages/admin/EnquiryDetails';
 import { AppointmentDetails } from './pages/admin/AppointmentDetails';
 import { Invoices } from './pages/admin/Invoices';
+import { CompanyProvider } from './context/CompanyContext';
+import { Customers } from './pages/admin/Customers';
+import { Quotations } from './pages/admin/Quotations';
+import { Inventory } from './pages/admin/Inventory';
+import { Expenses } from './pages/admin/Expenses';
+import { CompanyProfiles } from './pages/admin/CompanyProfiles';
 
 const AnimatedPage = ({ children }) => (
   <motion.div
@@ -49,13 +55,18 @@ const App = () => {
 
         <Route path="/admin" element={<AnimatedPage><AdminLogin /></AnimatedPage>} />
         <Route path="/admin" element={<AdminRoute />}>
-          <Route element={<AdminLayout />}>
+          <Route element={<CompanyProvider><AdminLayout /></CompanyProvider>}>
             <Route path="dashboard" element={<AnimatedPage><Dashboard /></AnimatedPage>} />
             <Route path="enquiries" element={<AnimatedPage><Enquiries /></AnimatedPage>} />
             <Route path="enquiries/:id" element={<AnimatedPage><EnquiryDetails /></AnimatedPage>} />
             <Route path="appointments" element={<AnimatedPage><Appointments /></AnimatedPage>} />
             <Route path="appointments/:id" element={<AnimatedPage><AppointmentDetails /></AnimatedPage>} />
             <Route path="invoices" element={<AnimatedPage><Invoices /></AnimatedPage>} />
+            <Route path="customers" element={<AnimatedPage><Customers /></AnimatedPage>} />
+            <Route path="quotations" element={<AnimatedPage><Quotations /></AnimatedPage>} />
+            <Route path="inventory" element={<AnimatedPage><Inventory /></AnimatedPage>} />
+            <Route path="expenses" element={<AnimatedPage><Expenses /></AnimatedPage>} />
+            <Route path="company-profiles" element={<AnimatedPage><CompanyProfiles /></AnimatedPage>} />
             <Route path="services" element={<AnimatedPage><ServicesControl /></AnimatedPage>} />
             <Route path="services/new" element={<AnimatedPage><AddServicePage /></AnimatedPage>} />
             <Route path="services/:id" element={<AnimatedPage><ServiceDetailsPage /></AnimatedPage>} />

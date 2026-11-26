@@ -74,6 +74,16 @@
   .btn-primary {
     @apply bg-primary-600 text-white hover:bg-primary-700 rounded-lg font-medium transition-colors duration-200;
   }
+
+  .form-field {
+    @apply block space-y-1.5 text-sm font-medium text-text-secondary;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    @apply w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm text-text-primary outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500;
+  }
 }
 
 @layer utilities {

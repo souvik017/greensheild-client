@@ -1,10 +1,8 @@
-import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
 } from 'framer-motion';
@@ -98,108 +96,197 @@ const ServiceCardSkeleton = () => (
   </div>
 );
 
-const TiltCard = ({ children }) => {
+/**
+ * Hero
+ * Title + search always come first (both in DOM order and visually, so
+ * they're "on top" on every breakpoint). The photo sits in its own framed
+ * panel with object-contain, so the full image is always visible — never
+ * cropped — on any device or aspect ratio. Generous padding on every side
+ * (the `wrap` container + large py) instead of an edge-to-edge bleed.
+ */
+const TiltFrame = ({ children }) => {
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 160, damping: 24 });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), { stiffness: 160, damping: 24 });
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 150, damping: 22 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-6, 6]), { stiffness: 150, damping: 22 });
 
   const handleMouseMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
     mx.set((event.clientX - rect.left) / rect.width - 0.5);
     my.set((event.clientY - rect.top) / rect.height - 0.5);
   };
-
   const reset = () => {
     mx.set(0);
     my.set(0);
   };
 
   return (
-    <motion.div
-      className="relative [perspective:1400px]"
-      onMouseMove={handleMouseMove}
-      onMouseLeave={reset}
-    >
-      <motion.div style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }} className="relative w-full">
-        {children}
-      </motion.div>
+    <motion.div className="[perspective:1600px]" onMouseMove={handleMouseMove} onMouseLeave={reset}>
+      <motion.div style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}>{children}</motion.div>
     </motion.div>
   );
 };
 
-const HeroVisual = () => {
+const Hero = () => {
   const { t } = useTranslation();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.35'] });
-  const y = useTransform(scrollYProgress, [0, 1], [130, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [1.5, 0]);
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-5xl">
-      <div className="orb-bottom pointer-events-none absolute -inset-x-8 -bottom-10 top-10" />
-      <TiltCard>
-        <motion.div
-          style={{ y, scale, rotate }}
-          className="relative overflow-hidden rounded-[32px] border border-border-60 bg-surface-70 shadow-2xl shadow-black/20 sm:rounded-[44px]"
-        >
-          <img
-            src={heroImage}
-            alt="Home service professional"
-            className="h-72 w-full object-cover sm:h-[440px] lg:h-[540px]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/10 to-transparent" />
+    <section className="relative overflow-hidden py-16 sm:py-24 lg:py-28">
+      {/* Ambient background — ties into the brand gradient used in the promo
+          band further down, kept soft and well clear of the photo itself */}
+      <div className="pointer-events-none absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full bg-primary-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-32 top-1/3 -z-10 h-[26rem] w-[26rem] rounded-full bg-secondary-500/10 blur-[130px]" />
 
-          <div
-            className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
-            style={{ transform: 'translateZ(60px)' }}
+      <div className="wrap grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12 xl:gap-20">
+        {/* Text + search column — first in DOM, so it's on top on mobile and
+            reads first on desktop too */}
+        <motion.div initial="hidden" animate="show" className="mx-auto max-w-xl text-center lg:mx-0 lg:text-left">
+          <motion.span
+            variants={fadeUp}
+            custom={0}
+            className="inline-flex items-center gap-2 rounded-full border border-primary-20 bg-primary-10 px-3.5 py-1.5 text-xs font-medium text-primary-700 sm:px-4 sm:py-2 sm:text-sm"
           >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            Live &amp; Verified
-          </div>
+            <ShieldCheck className="h-4 w-4" />
+            {t('hero.badge')}
+          </motion.span>
 
-          <div
-            className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur-md"
-            style={{ transform: 'translateZ(60px)' }}
+          <motion.h1
+            variants={fadeUp}
+            custom={1}
+            className="mt-5 font-display text-[2.15rem] font-semibold leading-[1.08] tracking-tight text-text-primary sm:mt-6 sm:text-6xl lg:text-6xl xl:text-7xl"
           >
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span className="text-xs font-semibold text-white">4.9</span>
-            <span className="text-[11px] text-white/70">· {t('stats.rating')}</span>
-          </div>
+            <span className="leading-[1.1]">{t('hero.title1')}</span>
+            <br />
+            <span className="text-gradient-brand leading-[0.95]">{t('hero.title2')}</span>
+          </motion.h1>
+
+          <motion.p
+            variants={fadeUp}
+            custom={2}
+            className="mt-4 text-base font-medium text-text-secondary sm:mt-5 sm:text-2xl"
+          >
+            {t('hero.title3')}
+          </motion.p>
+
+          <motion.p
+            variants={fadeUp}
+            custom={3}
+            className="mx-auto mt-3 max-w-lg text-sm leading-6 text-text-secondary sm:mt-4 sm:text-base sm:leading-7 lg:mx-0"
+          >
+            {t('home.heroDesc')}
+          </motion.p>
+
+          <motion.div variants={fadeUp} custom={4} className="mt-8 sm:mt-10">
+            <SearchBar />
+          </motion.div>
 
           <motion.div
-            className="absolute bottom-5 left-5 hidden items-center gap-3 rounded-2xl border border-white/20 bg-black/40 px-4 py-3 backdrop-blur-xl sm:flex"
-            style={{ transform: 'translateZ(50px)' }}
-            animate={{ y: [0, -10, 0] }}
+            variants={fadeUp}
+            custom={5}
+            className="mx-auto mt-6 grid w-full max-w-sm gap-3 sm:mt-8 sm:flex sm:w-auto sm:max-w-none sm:justify-center lg:mx-0 lg:justify-start"
+          >
+            <Link to="/contact" className="btn-pill-primary w-full px-7 py-3 sm:w-auto">
+              {t('layout.bookNow')}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/services" className="btn-pill-ghost w-full px-7 py-3 sm:w-auto">
+              {t('nav.services')}
+            </Link>
+          </motion.div>
+
+          <motion.div
+            variants={fadeUp}
+            custom={6}
+            className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 lg:justify-start"
+          >
+            <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
+              <BadgeCheck className="h-4 w-4 text-success" />
+              {t('hero.trust1')}
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
+              <Clock3 className="h-4 w-4 text-primary-700" />
+              {t('hero.trust2')}
+            </span>
+            <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
+              <HeadphonesIcon className="h-4 w-4 text-primary-700" />
+              {t('home.heroTrust3')}
+            </span>
+          </motion.div>
+        </motion.div>
+
+        {/* Image column — the whole photo is always visible (object-contain),
+            set inside a fixed-ratio panel so layout never jumps, on a soft
+            brand-gradient backdrop so contain never leaves bare white gaps */}
+        <motion.div
+          variants={fromRight}
+          initial="hidden"
+          animate="show"
+          custom={2}
+          className="relative mx-auto w-full max-w-md lg:max-w-none"
+        >
+          {/* Offset panel behind, in the site's own dark green/navy gradient —
+              the layered-card look is this hero's one signature move */}
+          <div className="absolute inset-4 -z-10 rotate-3 rounded-[36px] bg-[linear-gradient(160deg,#0b1f16_0%,#0a2e26_55%,#0c1727_100%)] sm:inset-6" />
+
+          <TiltFrame>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] border border-border-60 bg-primary-10 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.5),transparent_70%)] p-5 shadow-2xl shadow-black/10 sm:rounded-[40px] sm:p-7">
+              <img
+                src={heroImage}
+                alt="Home service professional"
+                className="h-full w-full object-contain drop-shadow-[0_18px_30px_rgba(0,0,0,0.18)]"
+                style={{ transform: 'translateZ(30px)' }}
+              />
+
+              {/* Status chips, anchored to the frame itself so they scale with it */}
+              <div
+                className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:left-6 sm:top-6"
+                style={{ transform: 'translateZ(50px)' }}
+              >
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                Live &amp; Verified
+              </div>
+              <div
+                className="absolute right-4 top-4 flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur-md sm:right-6 sm:top-6"
+                style={{ transform: 'translateZ(50px)' }}
+              >
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <span className="text-xs font-semibold text-white">4.9</span>
+                <span className="text-[11px] text-white/70">· {t('stats.rating')}</span>
+              </div>
+            </div>
+          </TiltFrame>
+
+          {/* Info panels break out over the card's edges for depth */}
+          <motion.div
+            className="absolute -bottom-5 -left-4 hidden items-center gap-3 rounded-2xl border border-border-60 bg-surface-70/95 px-4 py-3 shadow-xl shadow-black/10 backdrop-blur-xl sm:-left-8 sm:flex"
+            animate={{ y: [0, -8, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400/25 text-emerald-200">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-12 text-primary-700">
               <Timer className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[11px] text-white/70">{t('home.heroPanel1Label')}</p>
-              <p className="text-sm font-semibold text-white">{t('home.heroPanel1Value')}</p>
+            <div className="text-left">
+              <p className="text-[11px] text-text-secondary">{t('home.heroPanel1Label')}</p>
+              <p className="text-sm font-semibold text-text-primary">{t('home.heroPanel1Value')}</p>
             </div>
           </motion.div>
 
           <motion.div
-            className="absolute bottom-5 right-5 hidden items-center gap-3 rounded-2xl border border-white/20 bg-black/40 px-4 py-3 backdrop-blur-xl sm:flex"
-            style={{ transform: 'translateZ(50px)' }}
-            animate={{ y: [0, -10, 0] }}
+            className="absolute -right-4 -top-5 hidden items-center gap-3 rounded-2xl border border-border-60 bg-surface-70/95 px-4 py-3 shadow-xl shadow-black/10 backdrop-blur-xl sm:-right-8 sm:flex"
+            animate={{ y: [0, -8, 0] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/25 text-cyan-100">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/20 text-cyan-700">
               <MapPin className="h-4 w-4" />
             </span>
-            <div>
-              <p className="text-[11px] text-white/70">{t('home.heroPanel2Label')}</p>
-              <p className="text-sm font-semibold text-white">{t('home.heroPanel2Value')}</p>
+            <div className="text-left">
+              <p className="text-[11px] text-text-secondary">{t('home.heroPanel2Label')}</p>
+              <p className="text-sm font-semibold text-text-primary">{t('home.heroPanel2Value')}</p>
             </div>
           </motion.div>
         </motion.div>
-      </TiltCard>
-    </div>
+      </div>
+    </section>
   );
 };
 
@@ -247,90 +334,8 @@ export const Home = () => {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className=" pointer-events-none absolute inset-0" />
-        <div className="hero-backdrop-accent pointer-events-none absolute inset-0" />
-
-        <div className="relative wrap pb-12 pt-8 text-center sm:pb-20 sm:pt-8">
-          <motion.div initial="hidden" animate="show" className="mx-auto max-w-3xl">
-            <motion.span
-              variants={fadeUp}
-              custom={0}
-              className="inline-flex items-center gap-2 rounded-full border border-primary-20 bg-primary-10 px-3.5 py-1.5 text-xs font-medium text-primary-700 sm:px-4 sm:py-2 sm:text-sm"
-            >
-              <ShieldCheck className="h-4 w-4" />
-              {t('hero.badge')}
-            </motion.span>
-
-           <motion.h1
-  variants={fadeUp}
-  custom={1}
-  className="mt-5 font-display text-[2.15rem] font-semibold leading-[1.08] tracking-tight text-text-primary sm:mt-6 sm:text-6xl lg:text-7xl"
->
-  <span className="leading-[1.1]">
-    {t('hero.title1')}
-  </span>
-  <br />
-  <span className="text-gradient-brand leading-[0.95]">
-    {t('hero.title2')}
-  </span>
-</motion.h1>
-            <motion.p
-              variants={fadeUp}
-              custom={2}
-              className="mt-4 text-base font-medium text-text-secondary sm:mt-5 sm:text-2xl"
-            >
-              {t('hero.title3')}
-            </motion.p>
-
-            <motion.p variants={fadeUp} custom={3} className="mx-auto mt-3 max-w-xl text-sm leading-6 text-text-secondary sm:mt-4 sm:text-base sm:leading-7">
-              {t('home.heroDesc')}
-            </motion.p>
-
-            <motion.div variants={fadeUp} custom={4} className="mt-8 sm:mt-10">
-              <SearchBar />
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              custom={5}
-              className="mx-auto mt-6 grid w-full max-w-sm gap-3 sm:mt-8 sm:flex sm:w-auto sm:max-w-none sm:justify-center"
-            >
-              <Link to="/contact" className="btn-pill-primary w-full px-7 py-3 sm:w-auto">
-                {t('layout.bookNow')}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/services" className="btn-pill-ghost w-full px-7 py-3 sm:w-auto">
-                {t('nav.services')}
-              </Link>
-            </motion.div>
-
-            <motion.div
-              variants={fadeUp}
-              custom={6}
-              className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3"
-            >
-              <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
-                <BadgeCheck className="h-4 w-4 text-success" />
-                {t('hero.trust1')}
-              </span>
-              <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
-                <Clock3 className="h-4 w-4 text-primary-700" />
-                {t('hero.trust2')}
-              </span>
-              <span className="inline-flex items-center gap-2 text-sm text-text-secondary">
-                <HeadphonesIcon className="h-4 w-4 text-primary-700" />
-                {t('home.heroTrust3')}
-              </span>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        <div className="wrap pb-14 sm:pb-16">
-          <HeroVisual />
-        </div>
-      </section>
+      {/* Hero: photo as full-bleed background, title + search overlaid on top */}
+      <Hero />
 
       {/* Marquee */}
       <section className="overflow-hidden border-y border-border-50 py-4">
@@ -514,7 +519,7 @@ export const Home = () => {
               </div>
             </motion.div>
             <motion.div whileHover={{ y: -6 }} className="card-soft flex gap-4 p-5">
-<span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-12 text-primary-700">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-12 text-primary-700">
                 <Sparkles className="h-4 w-4" />
               </span>
               <div>
