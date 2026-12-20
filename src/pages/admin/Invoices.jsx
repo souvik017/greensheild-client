@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Eye, FileText, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getInvoices, deleteInvoice, updateInvoicePaymentStatus } from '../../services/api/invoices';
+import { getInvoices, deleteInvoice } from '../../services/api/invoices';
 import { formatDateTime } from '../../utils/formatDate';
 import { shortId } from '../../utils/formatId';
 import { INVOICE_STATUSES } from '../../utils/constants';
@@ -17,6 +17,7 @@ import { Button } from '../../components/Button/Button';
 import { InvoicePreviewModal } from '../../components/invoice/InvoicePreviewModal';
 import { CompanyTableFilter } from '../../components/ui/CompanyTableFilter';
 import { InvoiceCreateModal } from '../../components/invoice/InvoiceCreateModal';
+import { PaymentModal } from '../../components/invoice/PaymentModal';
 import { InvoiceAppointmentPickerModal } from '../../components/invoice/InvoiceAppointmentPickerModal';
 
 const formatAmount = (invoice) =>
@@ -32,6 +33,7 @@ export const Invoices = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [previewInvoice, setPreviewInvoice] = useState(null);
+  const [paymentInvoice, setPaymentInvoice] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [appointmentPickerOpen, setAppointmentPickerOpen] = useState(false);
@@ -67,15 +69,7 @@ export const Invoices = () => {
     }
   };
 
-  const togglePaymentStatus = async (invoice) => {
-    try {
-      await updateInvoicePaymentStatus(invoice._id, invoice.paymentStatus === 'PAID' ? 'UNPAID' : 'PAID', companyId);
-      toast.success(invoice.paymentStatus === 'PAID' ? 'Invoice marked unpaid.' : 'Payment recorded.');
-      queryClient.invalidateQueries({ queryKey: ['invoices'] });
-    } catch (err) {
-      toast.error(err?.response?.data?.message || t('admin.errorGeneric'));
-    }
-  };
+  const togglePaymentStatus = (invoice) => setPaymentInvoice(invoice);
 
   return (
     <div className="space-y-6">
@@ -154,7 +148,7 @@ export const Invoices = () => {
                   {t('admin.viewInvoice')}
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => togglePaymentStatus(invoice)} leftIcon={<CheckCircle2 className="h-4 w-4" />}>
-                  {invoice.paymentStatus === 'PAID' ? 'Mark unpaid' : 'Record payment'}
+                  Manage payments
                 </Button>
                 <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(invoice)} aria-label={t('admin.delete')}>
                   <Trash2 className="h-3.5 w-3.5" />
@@ -185,7 +179,7 @@ export const Invoices = () => {
                     {t('admin.viewInvoice')}
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => togglePaymentStatus(invoice)}>
-                    {invoice.paymentStatus === 'PAID' ? 'Unpaid' : 'Paid'}
+                    Payments
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(invoice)} aria-label={t('admin.delete')}>
                     <Trash2 className="h-3.5 w-3.5" />
@@ -215,6 +209,7 @@ export const Invoices = () => {
       />
 
       <InvoicePreviewModal isOpen={!!previewInvoice} invoice={previewInvoice} onClose={() => setPreviewInvoice(null)} />
+      {paymentInvoice && <PaymentModal invoice={paymentInvoice} onClose={() => setPaymentInvoice(null)} onSaved={() => queryClient.invalidateQueries({ queryKey: ['invoices'] })} />}
 
       <InvoiceAppointmentPickerModal
         isOpen={appointmentPickerOpen}

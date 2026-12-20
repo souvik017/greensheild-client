@@ -19,7 +19,7 @@ export const AdminLayout = () => {
     { to: '/admin/appointments', label: 'admin.appointments', icon: Calendar },
     { to: '/admin/invoices', label: 'admin.invoices', icon: FileText },
     // { to: '/admin/customers', label: 'Customers', icon: Users },
-    // { to: '/admin/quotations', label: 'Quotations', icon: ClipboardList },
+    { to: '/admin/quotations', label: 'Quotations', icon: ClipboardList },
     // { to: '/admin/inventory', label: 'Inventory', icon: Package },
     // { to: '/admin/expenses', label: 'Office expenses', icon: Receipt },
     // { to: '/admin/company-profiles', label: 'Company profiles', icon: Building2 },

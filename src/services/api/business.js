@@ -5,6 +5,7 @@ export const updateCompanyProfile = async (id, profile) => (await axiosInstance.
 export const getCustomers = async (params = {}) => (await axiosInstance.get('/admin/customers', { params })).data;
 export const getQuotations = async (params = {}) => (await axiosInstance.get('/admin/quotations', { params })).data;
 export const createQuotation = async (payload) => (await axiosInstance.post('/admin/quotations', payload)).data;
+export const updateQuotationDocument = async (id, documentHtml) => (await axiosInstance.patch(`/admin/quotations/${id}/document`, { documentHtml })).data;
 export const updateQuotationStatus = async (id, status, companyId = 'all') => (await axiosInstance.patch(`/admin/quotations/${id}/status`, { status }, { params: { companyId } })).data;
 export const deleteQuotation = async (id, companyId = 'all') => (await axiosInstance.delete(`/admin/quotations/${id}`, { params: { companyId } })).data;
 export const getInventory = async (params = {}) => (await axiosInstance.get('/admin/inventory', { params })).data;

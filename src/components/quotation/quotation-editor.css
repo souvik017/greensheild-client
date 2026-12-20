@@ -1,0 +1,31 @@
+.word-workspace { overflow: hidden; border: 1px solid #c7cdd3; border-radius: 10px; background: #f3f4f6; color: #26313c; }
+.word-title { display: flex; align-items: center; gap: 9px; padding: 12px 18px; background: #185abd; color: white; font-weight: 600; }
+.word-title span { margin-left: auto; font-size: 12px; font-weight: 400; }
+.word-tabs { display: flex; gap: 8px; padding: 0 16px; background: white; border-bottom: 1px solid #d5d9df; }
+.word-tabs button { padding: 10px 14px; font-size: 14px; border-bottom: 3px solid transparent; }
+.word-tabs button[aria-selected='true'] { color: #185abd; border-color: #185abd; font-weight: 600; }
+.word-ribbon { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; background: #fff; padding: 8px; border-bottom: 1px solid #c7cdd3; }
+.ribbon-group { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; padding: 3px 12px; border-right: 1px solid #d5d9df; }
+.ribbon-group small { font-size: 10px; color: #66717b; }
+.ribbon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.ribbon-group button, .ribbon-group label { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 5px; border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
+.ribbon-group button:hover, .ribbon-group label:hover, .ribbon-group .ribbon-active { background: #e2edff; border-color: #a9c8f5; }
+.ribbon-group select { padding: 4px 6px; border: 1px solid #b9c1ca; border-radius: 3px; font-size: 13px; background: white; color: #26313c; }
+.ribbon-group input[type='color'] { width: 15px; height: 18px; padding: 0; border: 0; cursor: pointer; }
+.word-desk { padding: 24px 12px 36px; overflow-x: auto; background: #e5e7eb; }
+.word-paper { width: min(100%, 794px); min-height: 900px; margin: 0 auto; background: white; box-shadow: 0 2px 8px #0002; }
+.quotation-editable { min-height: 900px; padding: clamp(22px, 7vw, 75px); outline: none; color: #222; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.quotation-editable p { margin: 0 0 0.65em; }
+.quotation-editable h1 { font-size: 2em; font-weight: bold; }
+.quotation-editable h2 { font-size: 1.5em; font-weight: bold; }
+.quotation-editable h3, .quotation-editable h4 { font-size: 1.2em; font-weight: bold; }
+.quotation-editable ul { list-style: disc; padding-left: 1.5em; }
+.quotation-editable ol { list-style: decimal; padding-left: 1.5em; }
+.quotation-editable table { border-collapse: collapse; width: 100%; }
+.quotation-editable td, .quotation-editable th { border: 1px solid #777; padding: 6px; }
+.quotation-editable blockquote { border-left: 3px solid #aaa; padding-left: 12px; }
+.quotation-editable img { max-width: 100%; }
+.quotation-editable a { text-decoration: underline; }
+.quotation-editable hr { border-top: 1px solid #aaa; margin: 12px 0; }
+.quotation-editable [data-page-break] { border-top: 1px dashed #9ca3af; margin: 20px 0; text-align: center; font-size: 11px; color: #64748b; }
+.word-status { display: flex; justify-content: space-between; padding: 7px 16px; font-size: 12px; color: #4b5563; background: white; }

@@ -25,6 +25,11 @@ export const updateInvoicePaymentStatus = async (id, paymentStatus, companyId = 
   return data;
 };
 
+export const saveInvoicePayments = async (id, payments) => {
+  const { data } = await axiosInstance.patch(`/admin/invoices/${id}/payment-status`, { payments });
+  return data;
+};
+
 export const deleteInvoice = async (id, companyId = 'all') => {
   const { data } = await axiosInstance.delete(`/admin/invoices/${id}`, { params: { companyId } });
   return data;

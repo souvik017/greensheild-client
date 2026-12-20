@@ -4,6 +4,7 @@ import logo from '../../../assets/logo.png';
 import pestLogo from '../../../assets/logo2.png';
 import { PestControlTaxDocument } from './PestControlTaxDocument';
 import { GeneralInvoiceDocument } from './GeneralInvoiceDocument';
+import { PaymentSummary } from './PaymentSummary';
 
 const COLORS = {
   primary: '#1F7A3D',
@@ -599,6 +600,7 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
             </View>
           </View>
 
+          <PaymentSummary invoice={invoice} />
           <View style={styles.summarySection}>
             <View style={styles.wordsBox}>
               <Text style={styles.wordsLabel}>Amount in Words</Text>
@@ -679,9 +681,9 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
         </View>
 
         <View style={styles.footer} fixed>
-          <Text style={styles.footerText}>
+          {/* <Text style={styles.footerText}>
             {companyWebsite}{'  |  '}{companyEmail}{'  |  '}{companyPhone}
-          </Text>
+          </Text> */}
         </View>
       </Page>
     </Document>

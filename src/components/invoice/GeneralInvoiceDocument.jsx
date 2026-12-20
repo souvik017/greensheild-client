@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { format } from 'date-fns';
+import { PaymentSummary, paymentTotals } from './PaymentSummary';
 import homeLogo from '../../../assets/logo.png';
 import pestLogo from '../../../assets/logo2.png';
 
@@ -144,11 +145,12 @@ export function GeneralInvoiceDocument({ data }) {
             <View style={[s.sumRow, s.totalRow]}><Text style={s.totalText}>Total after tax</Text><Text style={s.totalText}>INR {money(total)}</Text></View>
           </View>
         </View>
+        <PaymentSummary invoice={data} />
         <View style={s.taxSummary}>
           <View style={s.summaryLeft}><Text style={s.taxLabel}>Tax summary</Text><Text style={s.taxValue}>{local ? 'CGST + SGST' : 'IGST'}</Text></View>
           <View style={s.summaryLeft}><Text style={s.taxLabel}>Taxable amount</Text><Text style={s.taxValue}>INR {money(subtotal)}</Text></View>
           <View style={s.summaryLeft}><Text style={s.taxLabel}>Total tax</Text><Text style={s.taxValue}>INR {money(gstAmount)}</Text></View>
-          <View style={[s.summaryLeft, { borderRightWidth: 0 }]}><Text style={s.taxLabel}>Amount due</Text><Text style={s.taxValue}>INR {money(data?.paymentStatus === 'PAID' ? 0 : total)}</Text></View>
+          <View style={[s.summaryLeft, { borderRightWidth: 0 }]}><Text style={s.taxLabel}>Amount due</Text><Text style={s.taxValue}>INR {money(paymentTotals(data).balance)}</Text></View>
         </View>
         <View style={s.footer}>
           <View style={s.terms}><Text style={s.termsTitle}>Terms / Declaration</Text>{terms.map((term, index) => <Text key={index} style={s.termsLine}>{index + 1}. {term}</Text>)}
@@ -157,7 +159,7 @@ export function GeneralInvoiceDocument({ data }) {
           </View>
           <View style={s.sign}><Text style={s.signFor}>For {company.name || 'GreenShield Pest Control'}</Text><Text style={s.signLine}>Authorised Signatory</Text></View>
         </View>
-        <Text style={s.bottom}>{company.website || 'GreenShield Pest Control'}{company.email ? ` | ${company.email}` : ''}{company.phone ? ` | ${company.phone}` : ''}</Text>
+        {/* <Text style={s.bottom}>{company.website || 'GreenShield Pest Control'}{company.email ? ` | ${company.email}` : ''}{company.phone ? ` | ${company.phone}` : ''}</Text> */}
       </Page>
     </Document>
   );

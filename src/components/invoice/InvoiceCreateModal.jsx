@@ -52,7 +52,7 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, customerRecor
   const { companies } = useCompany();
   const [companyId, setCompanyId] = useState('greenshield');
   const [invoiceFormat, setInvoiceFormat] = useState('home-solutions');
-  const [paymentStatus, setPaymentStatus] = useState('UNPAID');
+  const [payments, setPayments] = useState([]);
   const [items, setItems] = useState([]);
   const [customer, setCustomer] = useState({ name: '', phone: '', email: '', location: '', gstin: '' });
   const [gstRate, setGstRate] = useState('18');
@@ -86,7 +86,7 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, customerRecor
       const selectedCompanyId = appointment?.companyId || record?.companyId || 'greenshield';
       setCompanyId(selectedCompanyId);
       setInvoiceFormat(selectedCompanyId === 'greenshield-pest' ? 'pest-control' : 'home-solutions');
-      setPaymentStatus('UNPAID');
+      setPayments([]);
       setItems(buildAppointmentItems(appointment));
       setCustomer({
         name: appointment?.customerSnapshot?.name || appointment?.enquiryId?.fullName || record?.fullName || '',
@@ -164,7 +164,8 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, customerRecor
       const payload = {
         companyId,
         invoiceFormat,
-        paymentStatus,
+        paymentStatus: 'UNPAID',
+        payments,
         items: cleanItems,
         customer,
         gstRate: gstRate ? Number(gstRate) : 0,
@@ -194,24 +195,15 @@ export const InvoiceCreateModal = ({ isOpen, onClose, appointment, customerRecor
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <InvoiceFormatSelector value={invoiceFormat} onChange={setInvoiceFormat} />
 
-        <fieldset className="rounded-2xl border border-border bg-background p-4">
-          <legend className="px-1 text-sm font-semibold text-text-primary">Payment status</legend>
-          <div className="flex flex-wrap gap-2">
-            {[{ value: 'UNPAID', label: 'Unpaid' }, { value: 'PAID', label: 'Paid' }].map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={paymentStatus === option.value}
-                onClick={() => setPaymentStatus(option.value)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${paymentStatus === option.value ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-border bg-surface text-text-secondary hover:border-primary-300'}`}
-              >
-                {option.label}
-              </button>
-            ))}
-            <span className="self-center text-xs text-text-muted">
-              {paymentStatus === 'PAID' ? 'The invoice will be created as paid.' : 'The invoice will be created as unpaid.'}
-            </span>
-          </div>
+        <fieldset className="space-y-3 rounded-2xl border border-border p-4">
+          <legend className="px-1 text-sm font-semibold">Payments</legend>
+          {payments.map((payment, index) => <div key={index} className="grid gap-3 sm:grid-cols-3">
+            {['date', 'mode', 'amount'].map((key) => <Field key={key} label={key[0].toUpperCase() + key.slice(1)}>
+              <Input type={key === 'date' ? 'date' : key === 'amount' ? 'number' : 'text'} min={key === 'amount' ? '0.01' : undefined} step={key === 'amount' ? '0.01' : undefined} value={payment[key]} onChange={(e) => setPayments((current) => current.map((p, i) => i === index ? { ...p, [key]: e.target.value } : p))} />
+            </Field>)}
+            <Button type="button" variant="ghost" onClick={() => setPayments((current) => current.filter((_, i) => i !== index))}>Remove payment</Button>
+          </div>)}
+          {payments.length < 2 && <Button type="button" variant="outline" onClick={() => setPayments((current) => [...current, { date: new Date().toISOString().slice(0, 10), mode: '', amount: '' }])}>Add payment</Button>}
         </fieldset>
 
         <div className="rounded-2xl border border-border bg-background p-4 sm:p-5">
