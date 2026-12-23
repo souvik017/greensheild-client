@@ -1,6 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 import { format } from 'date-fns';
 import { PaymentSummary, paymentTotals } from './PaymentSummary';
+import { documentCompanyEmail } from '../../utils/companyEmail';
 import homeLogo from '../../../assets/logo.png';
 import pestLogo from '../../../assets/logo2.png';
 
@@ -90,7 +91,7 @@ export function GeneralInvoiceDocument({ data }) {
             <Text style={s.sellerName}>{company.name || 'GreenShield Pest Control'}</Text>
             {company.address ? <Text style={s.sellerLine}>{company.address}</Text> : null}
             {company.phone ? <Text style={s.sellerLine}>Phone: {company.phone}</Text> : null}
-            {company.email ? <Text style={s.sellerLine}>Email: {company.email}</Text> : null}
+            <Text style={s.sellerLine}>Email: {documentCompanyEmail(data)}</Text>
             {(data?.gstNumber || company.gstin) ? <Text style={s.sellerLine}>GSTIN: {data.gstNumber || company.gstin}</Text> : null}
           </View>
           <Text style={s.invoiceTitle}>TAX INVOICE</Text>

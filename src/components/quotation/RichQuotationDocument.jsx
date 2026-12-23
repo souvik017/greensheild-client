@@ -1,6 +1,7 @@
 import { Document, Page, Text, View, Image, Link, StyleSheet } from '@react-pdf/renderer';
 import homeLogo from '../../../assets/logo.png';
 import pestLogo from '../../../assets/logo2.png';
+import { documentCompanyEmail } from '../../utils/companyEmail';
 
 const styles = StyleSheet.create({
   page: { paddingTop: 100, paddingBottom: 65, paddingHorizontal: 42, fontFamily: 'Helvetica', fontSize: 11, color: '#222222' },
@@ -61,7 +62,7 @@ export function RichQuotationDocument({ quotation }) {
   const logo = quotation.companyId === 'greenshield-pest' ? pestLogo : homeLogo;
   const doc = new DOMParser().parseFromString(quotation.documentHtml || '', 'text/html');
   return <Document title={quotation.quoteNumber || 'Quotation'}><Page size="A4" style={styles.page}>
-    <View fixed style={styles.header}><Image src={logo} style={styles.logo} /><View><Text style={styles.name}>{company.name || 'GreenShield'}</Text><Text style={styles.detail}>{company.address || ''}</Text><Text style={styles.detail}>{[company.phone, company.email].filter(Boolean).join('  |  ')}</Text></View></View>
+    <View fixed style={styles.header}><Image src={logo} style={styles.logo} /><View><Text style={styles.name}>{company.name || 'GreenShield'}</Text><Text style={styles.detail}>{company.address || ''}</Text><Text style={styles.detail}>{[company.phone, documentCompanyEmail(quotation)].filter(Boolean).join('  |  ')}</Text></View></View>
     {Array.from(doc.body.childNodes).map((node, i) => block(node, i))}
     <View fixed style={styles.footer}><Text>{[company.website, quotation.quoteNumber].filter(Boolean).join('  |  ')}</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View>
   </Page></Document>;

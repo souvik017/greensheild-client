@@ -5,6 +5,7 @@ import pestLogo from '../../../assets/logo2.png';
 import { PestControlTaxDocument } from './PestControlTaxDocument';
 import { GeneralInvoiceDocument } from './GeneralInvoiceDocument';
 import { PaymentSummary } from './PaymentSummary';
+import { documentCompanyEmail } from '../../utils/companyEmail';
 
 const COLORS = {
   primary: '#1F7A3D',
@@ -450,7 +451,7 @@ const HomeSolutionsInvoiceDocument = ({ invoice }) => {
   const companyName = company.name || 'GreenShield Home Solutions';
   const companyAddress = company.address || 'Kolkata, West Bengal, India';
   const companyPhone = company.phone || '+91 82820 50022';
-  const companyEmail = company.email || 'greenshieldhomesolutions@gmail.com';
+  const companyEmail = documentCompanyEmail(invoice);
   const companyWebsite = company.website || 'www.greenshieldhomesolutions.in';
   const companyGstin = invoice?.gstNumber || company.gstin || '';
   const appointment = invoice?.appointmentId;

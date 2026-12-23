@@ -265,7 +265,7 @@
     "newInvoice": "New Invoice",
     "noInvoices": "No invoices yet",
     "noInvoicesDesc": "Generate an invoice from this appointment to get a unique invoice number.",
-    "viewInvoice": "View Invoice",
+    "viewInvoice": "View",
     "invoicePreview": "Invoice Preview",
     "downloadInvoice": "Download PDF",
     "generateInvoice": "Generate Invoice",

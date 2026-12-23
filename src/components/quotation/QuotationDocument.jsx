@@ -1,6 +1,7 @@
 import { Document, Page, Text, View, Image, StyleSheet } from '@react-pdf/renderer';
 import homeLogo from '../../../assets/logo.png';
 import pestLogo from '../../../assets/logo2.png';
+import { documentCompanyEmail } from '../../utils/companyEmail';
 
 const green = '#176847';
 const paleGreen = '#e7f3ec';
@@ -94,7 +95,7 @@ export function QuotationDocument({ quotation = {} }) {
   const scope = quotation.scopeItems || [];
   const intro = quotation.introduction || quotation.notes;
   const subject = quotation.subject || 'Quotation for Pest Management Services';
-  const pageHeader = () => <View style={styles.pageFooter} fixed><Text>{company.name || 'GreenShield Pest Control'}  |  {company.phone || ''}  |  {company.website || ''}</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View>;
+  const pageHeader = () => <View style={styles.pageFooter} fixed><Text>{company.name || 'GreenShield Pest Control'}  |  {company.phone || ''}  |  {documentCompanyEmail(quotation)}  |  {company.website || ''}</Text><Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} /></View>;
 
   return <Document title={`Quotation ${quotation.quoteNumber || ''}`} author={company.name || 'GreenShield'}>
     <Page size="A4" style={styles.page}>
